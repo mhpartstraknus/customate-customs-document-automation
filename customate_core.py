@@ -7,87 +7,78 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from PIL import Image
 
 
-RULES=[
-(['HOSE, FUEL'],'rubber dan synthetic polymer','menyalurkan bahan bakar antar komponen','menjadi saluran fleksibel untuk aliran bahan bakar','menjaga kelancaran suplai bahan bakar','getaran dan perubahan bentuk'),
-(['HOSE AIR CLEANER'],'rubber dan synthetic polymer','menyalurkan udara pada rangkaian komponen pemasukan udara','menghubungkan saluran pemasukan udara dengan komponen terkait','menjaga kelancaran aliran udara','getaran dan perubahan bentuk'),
-(['HOSE, HIGH'],'rubber dan synthetic polymer','menyalurkan fluida bertekanan antar komponen','menghubungkan komponen melalui saluran fleksibel','menjaga kelancaran aliran fluida','tekanan dan perubahan bentuk'),
-(['HOSE'],'rubber dan synthetic polymer','menyalurkan fluida atau udara antar komponen','menjadi saluran fleksibel antar komponen','menjaga kelancaran aliran','getaran dan perubahan bentuk'),
-(['SEAL','O-RING','RING O','PACKING'],'rubber dan synthetic polymer','memberikan penyegelan pada sambungan komponen','membantu mencegah kebocoran dan masuknya kotoran','menjaga kekedapan sistem','tekanan dan perubahan bentuk'),
-(['BELT ASSY SEAT'],'polymer berkekuatan tinggi','menahan posisi operator selama penggunaan','membantu menjaga operator tetap pada posisi duduk','mendukung keselamatan operator','tarikan dan penggunaan berulang'),
-(['BELT V'],'rubber dan synthetic polymer','meneruskan tenaga putar antar komponen','menghubungkan putaran melalui sistem pulley','menjaga kelancaran transfer tenaga','gesekan dan penggunaan berulang'),
-(['HORN'],'metal alloy','menghasilkan sinyal suara peringatan','memberikan tanda suara kepada lingkungan sekitar','mendukung keselamatan operasional','getaran dan penggunaan berulang'),
-(['RADIATOR ASSY'],'metal alloy','melepaskan panas dari cairan pendingin','membantu mendinginkan cairan sebelum kembali ke sistem','menjaga temperatur kerja','perubahan temperatur dan penggunaan berulang'),
-(['HOSE','SEAL','O-RING','RING O','PACKING'],'rubber dan synthetic polymer','menyalurkan atau menjaga kekedapan aliran pada rangkaian komponen','mendukung aliran atau penyegelan sesuai penggunaannya','menjaga kestabilan kerja sistem','tekanan dan perubahan bentuk'),
-(['GASKET'],'gasket sheet berbasis compressed fiber','memberikan penyegelan pada sambungan komponen','mencegah kebocoran pada sambungan','menjaga kekedapan sistem','tekanan dan getaran'),
-(['BEARING'],'metal alloy','menopang pergerakan komponen berputar','mengurangi gesekan dan menopang beban','menjaga kestabilan putaran','gesekan dan beban kerja'),
-(['SHAFT','GEAR','VALVE','PIPE','LEVER','BRAKE SHOE','SHOE','CYLINDER','PUMP'],'metal alloy','mendukung kerja mekanis antar komponen','meneruskan gerakan atau gaya antar komponen','menjaga kelancaran operasional','beban kerja dan penggunaan berulang'),
-(['SWITCH','SENSOR','KEYBOARD','DISPLAY','HARNESS','CABLE','BUTTON'],'engineering plastic','mendukung fungsi pengendalian atau penghubung pada rangkaian komponen','mendukung penyampaian kendali sesuai penggunaannya','menjaga kelancaran pengoperasian','penggunaan berulang'),
+# Conservative defaults based on the part name. Keep functions broad when the name
+# does not make a specific use clear.
+MATERIAL_RULES = [
+    (["WIRING HARNESS", "HARNESS", "CABLE ASSY", "CABLE", "SENSOR", "SWITCH",
+      "KEYBOARD", "DISPLAY", "CONTACTOR", "CIRCUIT CARD", "CONNECTOR",
+      "BUTTON"], "engineering plastic"),
+    (["WHEEL POLYURETHANE", "WHEEL VULKOLLAN", "POLYURETHANE", "VULKOLLAN"],
+     "polymer berkekuatan tinggi"),
+    (["RUBBER", "CUSHION", "BUMPER", "HOSE", "SEAL", "O-RING", "RING O",
+      "U-PACKING", "PACKING"], "rubber dan synthetic polymer"),
+    (["GASKET"], "gasket sheet berbasis compressed fiber"),
+    (["BRUSH"], "carbon"),
+    (["FAN"], "engineering plastic"),
+    (["BEARING", "SHAFT", "AXLE", "GEAR", "VALVE", "PIPE", "LEVER",
+      "BRACKET", "PLATE", "COVER", "PUMP", "CYLINDER", "YOKE"],
+     "metal alloy"),
 ]
 
-MATERIALS=['metal alloy','engineering plastic','polymer berkekuatan tinggi','rubber dan synthetic polymer','gasket sheet berbasis compressed fiber','carbon','glass']
-
-EXTRA_RULES=[
-(['CARBON'], 'carbon', 'mendukung fungsi komponen antar komponen', 'membantu kerja komponen lainnya', 'menjaga kelancaran kerja sistem', 'penggunaan berulang'),
-(['GLASS','LENS'], 'glass', 'mendukung pengamatan atau penerusan cahaya', 'memberikan bidang transparan pada komponen terkait', 'mendukung pengamatan selama operasional', 'penggunaan normal'),
-(['RING','ROLLER','DISC','COVER','MOTOR','TANK','COIL','RADIATOR'], 'metal alloy', 'menopang kerja komponen lainnya', 'menjalankan fungsi pendukung sesuai posisi pemasangannya', 'menjaga kestabilan operasional', 'beban kerja dan penggunaan berulang'),
-(['PLASTIC','KNOB'], 'engineering plastic', 'mendukung fungsi pengoperasian komponen', 'membantu pengoperasian antar komponen', 'menjaga kelancaran penggunaan', 'penggunaan berulang'),
+# Only use functions that can be reasonably read from a common part name.
+FUNCTION_RULES = [
+    (["BEARING"], "menopang komponen yang bergerak"),
+    (["SHAFT"], "meneruskan gerakan antar komponen"),
+    (["AXLE"], "menopang roda atau komponen yang terpasang"),
+    (["GEAR"], "meneruskan gerakan melalui roda gigi"),
+    (["VALVE"], "mengatur aliran"),
+    (["PIPE"], "menyalurkan fluida atau gas"),
+    (["HOSE"], "menyalurkan fluida atau udara"),
+    (["SEAL", "O-RING", "RING O", "U-PACKING", "PACKING"],
+     "membantu merapatkan sambungan"),
+    (["GASKET"], "membantu merapatkan sambungan"),
+    (["BRACKET"], "menopang atau memasang komponen"),
+    (["PLATE"], "menjadi bagian pelat pada suatu komponen"),
+    (["COVER"], "menutup bagian komponen"),
+    (["LEVER"], "membantu menggerakkan komponen"),
+    (["PUMP"], "memindahkan fluida"),
+    (["CYLINDER"], "menjadi bagian berbentuk silinder"),
+    (["YOKE"], "menghubungkan atau menopang bagian komponen"),
+    (["WHEEL"], "menjadi bagian roda"),
+    (["FAN"], "menggerakkan udara"),
+    (["SENSOR"], "mendeteksi kondisi tertentu"),
+    (["SWITCH"], "menghubungkan atau memutus aliran"),
+    (["HARNESS", "CABLE", "CONNECTOR"], "menghubungkan bagian atau komponen"),
+    (["DISPLAY"], "menampilkan informasi"),
+    (["KEYBOARD"], "menerima masukan melalui tombol"),
+    (["BRUSH"], "menjadi bagian sikat atau kontak"),
 ]
 
-SPECIFIC_RULES=[
- (['SHAFT'],'metal alloy','meneruskan putaran','menghubungkan gerak putar antar komponen','menjaga penyaluran tenaga','beban putar dan penggunaan berulang'),
- (['GEAR'],'metal alloy','meneruskan putaran dan tenaga','menghubungkan gerakan melalui gigi yang saling bersinggungan','menjaga perpindahan tenaga','gesekan dan beban kerja'),
- (['VALVE'],'metal alloy','mengatur aliran fluida atau gas','membuka dan menutup jalur aliran','menjaga aliran tetap terkendali','tekanan dan penggunaan berulang'),
- (['PIPE'],'metal alloy','menyalurkan fluida atau gas','menghubungkan jalur aliran antar komponen','menjaga kelancaran aliran','tekanan dan getaran'),
- (['LEVER'],'metal alloy','menggerakkan mekanisme kendali','meneruskan gerakan tangan ke komponen yang dikendalikan','memudahkan pengoperasian','beban dan penggunaan berulang'),
- (['BRAKE SHOE','SHOE'],'metal alloy','membantu pengereman','menghasilkan gesekan untuk memperlambat atau menghentikan gerakan','menjaga pengereman tetap terkendali','gesekan dan penggunaan berulang'),
- (['CYLINDER'],'metal alloy','menghasilkan gerakan mekanis','mengubah tekanan fluida menjadi dorongan atau tarikan','menjaga pergerakan tetap stabil','tekanan dan beban kerja'),
- (['PUMP'],'metal alloy','mengalirkan fluida','memindahkan fluida menuju komponen yang membutuhkan','menjaga pasokan fluida','tekanan dan penggunaan berulang'),
- (['ROLLER'],'metal alloy','memandu pergerakan komponen','menopang gerakan bergulir dan mengurangi gesekan','menjaga gerakan tetap lancar','beban dan gesekan'),
- (['COIL'],'metal alloy','menghasilkan medan elektromagnetik','mengaktifkan gerakan pada mekanisme solenoid','menjaga respons kendali','penggunaan berulang'),
-]
+def draft(name, index=0):
+    clean_name = " ".join(str(name).strip().split())
+    upper_name = clean_name.upper()
 
-def draft(name,index=0):
- mat='metal alloy';main='menopang kerja komponen lainnya';op='membantu kerja komponen lainnya';benefit='menjaga kelancaran operasional';res='penggunaan berulang'
- for words,m,f,o,v,r in SPECIFIC_RULES+RULES+EXTRA_RULES:
-  if any(w in name.upper() for w in words):mat,main,op,benefit,res=m,f,o,v,r;break
- label=name.lower()
- openings=[
-  f'{label.capitalize()} berbahan {mat} digunakan untuk {main}.',
-  f'Material {mat} digunakan pada {label} untuk {main}.',
-  f'Terbuat dari {mat}, {label} digunakan untuk {main}.',
-  f'{label.capitalize()} menggunakan material {mat} untuk {main}.',
-  f'Berbahan dasar {mat}, {label} berperan untuk {main}.',
-  f'Bahan utama {label} adalah {mat}.',
-  f'{label.capitalize()} dibuat dari material {mat} untuk {main}.',
-  f'Sebagai komponen untuk {main}, {label} menggunakan bahan {mat}.',
-  f'Pada {label}, material {mat} digunakan sebagai bahan utama.',
-  f'{label.capitalize()} merupakan komponen berbahan {mat} untuk {main}.',
-  f'Komponen {label} terbuat dari {mat}.',
-  f'Material {mat} menjadi bahan utama {label}.',
-  f'Untuk {main}, {label} dibuat menggunakan material {mat}.',
-  f'{label.capitalize()} memanfaatkan material {mat} untuk {main}.',
-  f'Komponen {label} berbahan {mat} digunakan untuk {main}.',
-  f'{label.capitalize()} dibuat menggunakan bahan {mat}.',
-  f'{label.capitalize()} tersusun dari material {mat} dan digunakan untuk {main}.',
-  f'Material pembentuk {label} adalah {mat}.',
-  f'{label.capitalize()} memakai bahan {mat} untuk {main}.',
-  f'Dibuat menggunakan {mat}, {label} berperan untuk {main}.',
- ]
- middles=[
-  f'Komponen ini berfungsi untuk {op} sehingga membantu {benefit}.',
-  f'Perannya adalah {op} agar dapat {benefit}.',
-  f'Komponen ini digunakan untuk {main}. Fungsinya adalah {op} sehingga membantu {benefit}.',
-  f'Fungsi komponen ini adalah {op}. Peran tersebut membantu {benefit}.',
-  f'Komponen ini membantu {op} sekaligus {benefit}.',
- ]
- endings=[
-  f'Ketahanan terhadap {res} membantu komponen tetap bekerja dengan baik selama digunakan.',
-  f'Ketahanannya terhadap {res} mendukung keandalan komponen selama pemakaian.',
-  f'Material tersebut mendukung ketahanan komponen terhadap {res} dalam pemakaian sehari-hari.',
-  f'Ketahanan bahan terhadap {res} membantu mempertahankan fungsi komponen.',
-  f'Ketahanannya terhadap {res} turut mendukung kelancaran pengoperasian.',
- ]
- return mat,openings[index%20]+' '+middles[index%5]+' '+endings[(index//4)%5]
+    material = next(
+        (value for keywords, value in MATERIAL_RULES
+         if any(keyword in upper_name for keyword in keywords)),
+        "metal alloy"
+    )
+    function = next(
+        (value for keywords, value in FUNCTION_RULES
+         if any(keyword in upper_name for keyword in keywords)),
+        "menjadi bagian dari suatu komponen"
+    )
+
+    # Keep the wording straightforward and varied, without adding claims about
+    # performance, durability, or systems that are not stated in the part name.
+    templates = [
+        f"Terbuat dari material {material}. {clean_name} ini digunakan untuk {function} selama operasional.",
+        f"{clean_name} ini berbahan {material} dan berfungsi untuk {function}.",
+        f"Material {material} digunakan pada {clean_name} ini. Fungsinya untuk {function}.",
+        f"{clean_name} ini menggunakan material {material} untuk {function}.",
+        f"Berbahan {material}, {clean_name} ini membantu {function}.",
+    ]
+    return material, templates[index % len(templates)]
 
 def add_formatted_function(paragraph,text,part_name,formatting):
  terms=['metal alloy','engineering plastic','rubber','synthetic polymer','gasket sheet','compressed fiber','carbon','glass','hose','o-ring','seal','bearing','shaft','gear','valve','pipe','lever','brake shoe','cylinder','pump','switch','sensor','keyboard','display','harness','cable','button','roller','belt','radiator','horn','motor','coil','ring','gasket','packing','coolant','intake','overhaul','fan','mast','king pin']
