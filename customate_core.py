@@ -61,7 +61,7 @@ def draft(name, index=0):
     material = next(
         (value for keywords, value in MATERIAL_RULES
          if any(keyword in upper_name for keyword in keywords)),
-        "metal alloy"
+        "belum dapat dipastikan"
     )
     function = next(
         (value for keywords, value in FUNCTION_RULES
@@ -71,13 +71,19 @@ def draft(name, index=0):
 
     # Keep the wording straightforward and varied, without adding claims about
     # performance, durability, or systems that are not stated in the part name.
-    templates = [
-        f"Terbuat dari material {material}. {clean_name} ini digunakan untuk {function} selama operasional.",
-        f"{clean_name} ini berbahan {material} dan berfungsi untuk {function}.",
-        f"Material {material} digunakan pada {clean_name} ini. Fungsinya untuk {function}.",
-        f"{clean_name} ini menggunakan material {material} untuk {function}.",
-        f"Berbahan {material}, {clean_name} ini membantu {function}.",
-    ]
+    if material == "belum dapat dipastikan":
+        templates = [
+            f"Material {clean_name} ini belum dapat dipastikan dari namanya. Part ini digunakan untuk {function}.",
+            f"Dari nama part, material {clean_name} ini belum dapat dipastikan. Fungsinya untuk {function}.",
+        ]
+    else:
+        templates = [
+            f"Terbuat dari material {material}. {clean_name} ini digunakan untuk {function} selama operasional.",
+            f"{clean_name} ini berbahan {material} dan berfungsi untuk {function}.",
+            f"Material {material} digunakan pada {clean_name} ini. Fungsinya untuk {function}.",
+            f"{clean_name} ini menggunakan material {material} untuk {function}.",
+            f"Berbahan {material}, {clean_name} ini membantu {function}.",
+        ]
     return material, templates[index % len(templates)]
 
 def add_formatted_function(paragraph,text,part_name,formatting):
